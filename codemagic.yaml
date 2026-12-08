@@ -18,8 +18,8 @@ workflows:
         XCODE_SCHEME: App
         NODE_OPTIONS: --max_old_space_size=4096
       node: 22
-      # Pin stable Xcode — "latest" (26.x) has been crashing Capacitor apps on launch
-      xcode: 16.4
+      # App Store Connect now requires iOS 26 SDK (Xcode 26+) for uploads
+      xcode: latest
     scripts:
       - name: Install and build web app
         script: |
@@ -81,7 +81,7 @@ workflows:
         APP_ID: com.inhand.collector
         NODE_OPTIONS: --max_old_space_size=4096
       node: 22
-      xcode: 16.4
+      xcode: latest
     scripts:
       - name: Install and build web app
         script: |
