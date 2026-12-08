@@ -4903,7 +4903,7 @@ function AppShell({ onSignOut, authUser }) {
   };
 
   const refundTopupIfNeeded = async (proposal) => {
-    if (!supabase || !proposal?.id || !proposal.topupPaidAt && !proposal.topupPaymentIntentId) return;
+    if (!supabase || !proposal?.id || (!proposal.topupPaidAt && !proposal.topupPaymentIntentId)) return;
     try {
       const supabaseUrl = (process.env.REACT_APP_SUPABASE_URL || "").replace(/\/$/, "");
       const anon = process.env.REACT_APP_SUPABASE_ANON_KEY;
