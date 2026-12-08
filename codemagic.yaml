@@ -18,7 +18,8 @@ workflows:
         XCODE_SCHEME: App
         NODE_OPTIONS: --max_old_space_size=4096
       node: 22
-      xcode: latest
+      # Pin stable Xcode — "latest" (26.x) has been crashing Capacitor apps on launch
+      xcode: 16.4
     scripts:
       - name: Install and build web app
         script: |
@@ -27,6 +28,9 @@ workflows:
           npm ci
           npm run build
           npx cap sync ios
+          # Prove Capacitor SPM matches JS (avoids silent native crash)
+          grep -q 'exact: "8.5.3"' ios/App/CapApp-SPM/Package.swift
+          grep -q 'node_modules/@capacitor' ios/App/CapApp-SPM/Package.swift
       - name: Set up code signing and build IPA
         script: |
           #!/usr/bin/env bash
@@ -77,7 +81,7 @@ workflows:
         APP_ID: com.inhand.collector
         NODE_OPTIONS: --max_old_space_size=4096
       node: 22
-      xcode: latest
+      xcode: 16.4
     scripts:
       - name: Install and build web app
         script: |
@@ -86,6 +90,8 @@ workflows:
           npm ci
           npm run build
           npx cap sync ios
+          grep -q 'exact: "8.5.3"' ios/App/CapApp-SPM/Package.swift
+          grep -q 'node_modules/@capacitor' ios/App/CapApp-SPM/Package.swift
       - name: Set up code signing and build IPA
         script: |
           #!/usr/bin/env bash

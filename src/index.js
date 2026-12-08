@@ -2,13 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles/app.css';
 import InHand from './in-hand-v5';
-import { initCapacitor } from './native/capacitorBridge';
 import { installWindowStorage } from './lib/localStorage';
-import { keepStripeInApp } from './lib/keepStripeInApp';
 
 installWindowStorage();
-keepStripeInApp();
-initCapacitor();
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -43,9 +39,46 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(
-  <AppErrorBoundary>
-    <InHand />
-  </AppErrorBoundary>
-);
+const el = document.getElementById('root');
+if (!el) {
+  document.body.innerHTML =
+    '<div style="padding:24px;font-family:system-ui">In Hand failed to start (missing #root).</div>';
+} else {
+  const root = ReactDOM.createRoot(el);
+  root.render(
+    <AppErrorBoundary>
+      <InHand />
+    </AppErrorBoundary>
+  );
+}
+
+// Native plugins AFTER first paint — never block / crash launch
+function bootNative() {
+  try {
+    import('./lib/keepStripeInApp')
+      .then((m) => {
+        try {
+          m.keepStripeInApp();
+        } catch (e) {
+          console.warn('In Hand: keepStripeInApp', e);
+        }
+      })
+      .catch((e) => console.warn('In Hand: keepStripeInApp import', e));
+
+    import('./native/capacitorBridge')
+      .then((m) => {
+        Promise.resolve()
+          .then(() => m.initCapacitor())
+          .catch((e) => console.warn('In Hand: initCapacitor', e));
+      })
+      .catch((e) => console.warn('In Hand: capacitorBridge import', e));
+  } catch (e) {
+    console.warn('In Hand: bootNative', e);
+  }
+}
+
+if (typeof requestAnimationFrame === 'function') {
+  requestAnimationFrame(() => setTimeout(bootNative, 0));
+} else {
+  setTimeout(bootNative, 50);
+}

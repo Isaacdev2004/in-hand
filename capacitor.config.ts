@@ -7,28 +7,11 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: "https",
     iosScheme: "https",
-    // Keep Stripe 3DS / Elements hosts inside the WebView (not Safari)
-    allowNavigation: [
-      "stripe.com",
-      "*.stripe.com",
-      "js.stripe.com",
-      "hooks.stripe.com",
-      "checkout.stripe.com",
-      "pay.stripe.com",
-      "hooks.stripe.com",
-      "m.stripe.com",
-      "m.stripe.network",
-      "api.stripe.com",
-      "3ds.stripe.com",
-      "verify.stripe.com",
-      "stripecdn.com",
-      "*.stripecdn.com",
-    ],
+    // Do NOT allowNavigation to Stripe — it can navigate the WKWebView off the app
+    // and look like a crash. Stripe Elements use iframes; 3DS stays in-page via Card Element.
   },
   ios: {
-    // Let CSS env(safe-area-inset-*) own the insets — "automatic" letterboxes the WebView
     contentInset: "never",
-    // Inner CSS handles vertical scroll; native pan was letting pages slide sideways
     scrollEnabled: false,
     backgroundColor: "#f4f6f8",
   },
