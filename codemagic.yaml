@@ -22,13 +22,16 @@ workflows:
     scripts:
       - name: Install and build web app
         script: |
-          # Prefer clean install; fall back if lock/peers drift on Node 22
-          npm ci || npm install --no-audit --no-fund
+          #!/usr/bin/env bash
+          set -euo pipefail
+          npm ci
           npm run build
           npx cap sync ios
       - name: Set up code signing and build IPA
         script: |
-          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
             echo "ERROR: Add CERTIFICATE_PRIVATE_KEY to Codemagic group inhand_env"
             echo "Generate with: openssl genrsa 2048"
             exit 1
@@ -78,12 +81,16 @@ workflows:
     scripts:
       - name: Install and build web app
         script: |
-          npm ci || npm install --no-audit --no-fund
+          #!/usr/bin/env bash
+          set -euo pipefail
+          npm ci
           npm run build
           npx cap sync ios
       - name: Set up code signing and build IPA
         script: |
-          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [ -z "${CERTIFICATE_PRIVATE_KEY:-}" ]; then
             echo "ERROR: Add CERTIFICATE_PRIVATE_KEY to Codemagic group inhand_env"
             echo "Generate with: openssl genrsa 2048"
             exit 1
