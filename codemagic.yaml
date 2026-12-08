@@ -80,6 +80,9 @@ workflows:
         XCODE_SCHEME: App
         APP_ID: com.inhand.collector
         NODE_OPTIONS: --max_old_space_size=4096
+        # Xcode 26 altool bug: list-apps 500 / cannot resolve Bundle ID → Apple ID
+        APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS: --use-old-altool
+        APP_STORE_CONNECT_ALTOOL_RETRIES: "15"
       node: 22
       xcode: latest
     scripts:
@@ -128,3 +131,4 @@ workflows:
         auth: integration
         # Upload only. Assign internal testers in App Store Connect → TestFlight.
         # (Avoids external beta review + beta_groups name mismatch in post-processing.)
+
