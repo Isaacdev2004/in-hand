@@ -109,8 +109,10 @@ export default function InstantPayoutCardModal({ onSuccess, onClose }) {
       const stripe = stripeRef.current;
       const cardNumber = numberEl.current;
       if (!stripe || !cardNumber) throw new Error("Card form not ready");
+      // currency required when card token is used as a Connect external account (Instant Payouts)
       const { token, error: tokErr } = await stripe.createToken(cardNumber, {
         name: name.trim(),
+        currency: "usd",
       });
       if (tokErr) throw new Error(tokErr.message);
       if (!token?.id) throw new Error("Could not tokenize card");

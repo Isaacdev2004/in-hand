@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
       try {
         const account = await stripe.accounts.create({
           country: "US",
+          default_currency: "usd",
           email: user.email || undefined,
           business_type: "individual",
           capabilities: {
@@ -99,6 +100,8 @@ Deno.serve(async (req) => {
         console.warn("attach-instant-payout-card: controller create failed, Express fallback", ctrlErr);
         const account = await stripe.accounts.create({
           type: "express",
+          country: "US",
+          default_currency: "usd",
           email: user.email || undefined,
           capabilities: {
             transfers: { requested: true },
@@ -115,6 +118,13 @@ Deno.serve(async (req) => {
         .from("users")
         .update({ stripe_account_id: accountId })
         .eq("id", user.id);
+    }
+
+    // Ensure account is USD before attaching debit card for Instant Payouts
+    try {
+      await stripe.accounts.update(accountId, { default_currency: "usd" });
+    } catch (curErr) {
+      console.warn("attach-instant-payout-card: default_currency update", curErr);
     }
 
     const card = await stripe.accounts.createExternalAccount(accountId, {
