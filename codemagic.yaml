@@ -79,12 +79,15 @@ workflows:
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
         APP_ID: com.inhand.collector
+        # Numeric App Store Connect app id (apps.apple.com/.../id6782687757)
+        ASC_APPLE_ID: "6782687757"
         NODE_OPTIONS: --max_old_space_size=4096
-        # Xcode 26 altool bug: list-apps 500 / cannot resolve Bundle ID → Apple ID
-        APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS: --use-old-altool
+        # Skip broken list-apps lookup; force ASC app id + legacy altool (Xcode 26/27)
+        APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS: "--apple-id 6782687757 --use-old-altool"
         APP_STORE_CONNECT_ALTOOL_RETRIES: "15"
       node: 22
       xcode: latest
+
     scripts:
       - name: Install and build web app
         script: |
