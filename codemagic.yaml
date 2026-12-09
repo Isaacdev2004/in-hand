@@ -98,6 +98,10 @@ workflows:
           npx cap sync ios
           grep -q 'exact: "8.5.3"' ios/App/CapApp-SPM/Package.swift
           grep -q 'node_modules/@capacitor' ios/App/CapApp-SPM/Package.swift
+          # Xcode 27 requires UIScene — without SceneDelegate the app black-screens on launch
+          test -f ios/App/App/SceneDelegate.swift
+          grep -q 'UIApplicationSceneManifest' ios/App/App/Info.plist
+          grep -q 'SceneDelegate.swift in Sources' ios/App/App.xcodeproj/project.pbxproj
       - name: Set up code signing and build IPA
         script: |
           #!/usr/bin/env bash
@@ -127,11 +131,17 @@ workflows:
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/ios/App/App.xcodeproj" \
             --scheme "$XCODE_SCHEME"
+      - name: Publish IPA to App Store Connect
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          IPA=$(ls "$CM_BUILD_DIR"/build/ios/ipa/*.ipa | head -n 1)
+          echo "Publishing $IPA (ASC Apple ID ${ASC_APPLE_ID})"
+          app-store-connect publish \
+            --path "$IPA" \
+            --altool-additional-arguments "--apple-id ${ASC_APPLE_ID} --use-old-altool" \
+            --altool-retries "${APP_STORE_CONNECT_ALTOOL_RETRIES:-15}"
     artifacts:
       - build/ios/ipa/*.ipa
-    publishing:
-      app_store_connect:
-        auth: integration
-        # Upload only. Assign internal testers in App Store Connect → TestFlight.
-        # (Avoids external beta review + beta_groups name mismatch in post-processing.)
+    # Publish runs in script above (explicit --apple-id) so Xcode 27 altool list-apps failures are skipped.
 
