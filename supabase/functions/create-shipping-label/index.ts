@@ -1,7 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { loadShippingRatesFromDb } from "../_shared/pricing.ts";
 import {
+  normalizeUsPhone,
   parcelForFigureValue,
+  phoneFromAddresses,
   pickDefaultAddress,
   pickUspsGroundRate,
   shippoRequest,
@@ -111,6 +113,23 @@ Deno.serve(async (req) => {
       buyerEmail = `buyer+${shipment.to_user.slice(0, 8)}@inhand.app`;
     }
 
+    // Shippo USPS rejects empty address_from.phone — resolve from payload, then seller profile.
+    let sellerPhone = normalizeUsPhone(fromAddress?.phone);
+    if (!sellerPhone) {
+      const { data: sellerRow } = await supabase
+        .from("users")
+        .select("addresses")
+        .eq("id", user.id)
+        .maybeSingle();
+      sellerPhone = phoneFromAddresses(sellerRow?.addresses);
+    }
+    if (!sellerPhone) {
+      return json({
+        error:
+          "Add a phone number to your shipping address (Account → Shipping Addresses), then tap Generate Label again. USPS requires it.",
+      }, 400);
+    }
+
     const from: ShippoAddress = {
       name: fromAddress.name || "Seller",
       street1: fromAddress.street,
@@ -119,12 +138,14 @@ Deno.serve(async (req) => {
       zip: fromAddress.zip,
       country: "US",
       email: sellerEmail,
-      phone: String(fromAddress?.phone || "").trim() || undefined,
+      phone: sellerPhone,
     };
     toAddr.email = buyerEmail;
-    if (!toAddr.phone && toAddress?.phone) {
-      toAddr.phone = String(toAddress.phone).trim();
-    }
+    const buyerPhone =
+      normalizeUsPhone(toAddress?.phone) ||
+      normalizeUsPhone(toAddr.phone) ||
+      phoneFromAddresses(buyer.addresses);
+    if (buyerPhone) toAddr.phone = buyerPhone;
 
     const figureValue = Number(shipment.figure_value) || 50;
     const rates = await loadShippingRatesFromDb(supabase);
@@ -197,6 +218,7 @@ Deno.serve(async (req) => {
           state: toAddr.state,
           zip: toAddr.zip,
           country: "US",
+          ...(toAddr.phone ? { phone: toAddr.phone } : {}),
         },
         ship_from: {
           name: from.name,
@@ -205,6 +227,7 @@ Deno.serve(async (req) => {
           state: from.state,
           zip: from.zip,
           country: "US",
+          phone: from.phone,
         },
         updated_at: new Date().toISOString(),
       })

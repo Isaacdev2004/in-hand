@@ -1631,6 +1631,7 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
     city:   defaultAddr?.city   || seller?.location?.split(",")[0]?.trim() || "",
     state:  defaultAddr?.state  || seller?.location?.split(",")[1]?.trim() || "",
     zip:    defaultAddr?.zip    || "",
+    phone:  defaultAddr?.phone  || "",
   });
   const savedBuyerAddr = shipment?.shipTo || buyer?.addresses?.find((a) => a.isDefault) || buyer?.addresses?.[0] || null;
   const [toAddrForm, setToAddrForm] = useState({
@@ -1639,6 +1640,7 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
     city:   savedBuyerAddr?.city   || "",
     state:  savedBuyerAddr?.state  || "",
     zip:    savedBuyerAddr?.zip    || "",
+    phone:  savedBuyerAddr?.phone  || "",
   });
   const [generatedTN, setGeneratedTN] = useState("");
   const [labelUrl, setLabelUrl] = useState("");
@@ -1654,15 +1656,16 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
 
   const pickSavedAddr = (addr) => {
     setSelectedAddrId(addr.id);
-    setFromAddr({ name:addr.name, street:addr.street, city:addr.city, state:addr.state, zip:addr.zip });
+    setFromAddr({ name:addr.name, street:addr.street, city:addr.city, state:addr.state, zip:addr.zip, phone:addr.phone || "" });
   };
 
-  const fromReady = !!(fromAddr.name?.trim() && fromAddr.street?.trim() && fromAddr.city?.trim() && fromAddr.state?.trim() && fromAddr.zip?.trim());
+  const fromPhoneOk = String(fromAddr.phone || "").replace(/\D/g, "").length >= 10;
+  const fromReady = !!(fromAddr.name?.trim() && fromAddr.street?.trim() && fromAddr.city?.trim() && fromAddr.state?.trim() && fromAddr.zip?.trim() && fromPhoneOk);
 
   const goConfirm = () => {
     setGenerateError("");
     if (!fromReady) {
-      setGenerateError("Enter your full return address (name, street, city, state, ZIP).");
+      setGenerateError("Enter your full return address including a phone number (USPS requires it).");
       return;
     }
     if (!buyerAddressReady) {
@@ -1694,10 +1697,23 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
         } catch {
           /* ignore */
         }
+        const phoneDigits = String(fromAddr.phone || "").replace(/\D/g, "");
+        const sellerPhone =
+          phoneDigits.length === 11 && phoneDigits.startsWith("1")
+            ? phoneDigits.slice(1)
+            : phoneDigits.slice(-10);
         const result = await createShippingLabel({
           shipmentId: shipment.id,
-          fromAddress: { ...fromAddr, email: fromAddr.email || sellerEmail || undefined },
-          toAddress: { ...toAddrForm, email: toAddrForm.email || buyer?.email || undefined },
+          fromAddress: {
+            ...fromAddr,
+            email: fromAddr.email || sellerEmail || undefined,
+            phone: sellerPhone,
+          },
+          toAddress: {
+            ...toAddrForm,
+            email: toAddrForm.email || buyer?.email || undefined,
+            phone: toAddrForm.phone || undefined,
+          },
         });
         setGeneratedTN(result.trackingNumber || "");
         setLabelUrl(result.labelUrl || "");
@@ -1834,6 +1850,7 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
                 <input value={fromAddr.state} onChange={e=>setF("state",e.target.value.toUpperCase())} placeholder="State *" maxLength={2} style={IS} />
                 <input value={fromAddr.zip} onChange={e=>setF("zip",e.target.value)} placeholder="ZIP *" maxLength={5} style={IS} />
               </div>
+              <input value={fromAddr.phone || ""} onChange={e=>setF("phone",e.target.value)} placeholder="Phone * (required by USPS)" inputMode="tel" style={IS} />
             </div>
 
             <div style={{ background:"#EAF1FA",borderRadius:14,padding:"12px 14px",marginBottom:16,display:"flex",gap:10 }}>
@@ -1982,25 +1999,31 @@ function LabelModal({ shipment, rate, seller, buyer, sellerAddresses, onGenerate
 function AddressModal({ addresses, onSave, onClose }) {
   const [list, setList] = useState(addresses || []);
   const [editing, setEditing] = useState(null); // null | "new" | address id
-  const [form, setForm] = useState({ label:"Home", name:"", street:"", city:"", state:"", zip:"" });
+  const [form, setForm] = useState({ label:"Home", name:"", street:"", city:"", state:"", zip:"", phone:"" });
   const setF = (k, v) => setForm(f => ({...f, [k]: v}));
 
   const openNew = () => {
-    setForm({ label:"Home", name:"", street:"", city:"", state:"", zip:"" });
+    setForm({ label:"Home", name:"", street:"", city:"", state:"", zip:"", phone:"" });
     setEditing("new");
   };
   const openEdit = (addr) => {
-    setForm({ label:addr.label, name:addr.name, street:addr.street, city:addr.city, state:addr.state, zip:addr.zip });
+    setForm({ label:addr.label, name:addr.name, street:addr.street, city:addr.city, state:addr.state, zip:addr.zip, phone:addr.phone || "" });
     setEditing(addr.id);
   };
   const saveForm = () => {
     if (!form.name || !form.street || !form.zip) return;
+    const phoneDigits = String(form.phone || "").replace(/\D/g, "");
+    if (phoneDigits.length < 10) {
+      alert("Phone number is required for USPS shipping labels (10 digits).");
+      return;
+    }
+    const cleaned = { ...form, phone: phoneDigits.length === 11 && phoneDigits.startsWith("1") ? phoneDigits.slice(1) : phoneDigits.slice(-10) };
     if (editing === "new") {
-      const newAddr = { ...form, id:"a"+Date.now(), isDefault: list.length === 0 };
+      const newAddr = { ...cleaned, id:"a"+Date.now(), isDefault: list.length === 0 };
       if (list.length >= 2) { alert("Maximum 2 addresses allowed."); return; }
       setList(l => [...l, newAddr]);
     } else {
-      setList(l => l.map(a => a.id === editing ? {...a, ...form} : a));
+      setList(l => l.map(a => a.id === editing ? {...a, ...cleaned} : a));
     }
     setEditing(null);
   };
@@ -2063,6 +2086,7 @@ function AddressModal({ addresses, onSave, onClose }) {
                 </div>
                 <div style={{ fontSize:12,color:"#888",lineHeight:1.6,paddingLeft:26 }}>
                   {addr.street}<br/>{addr.city}, {addr.state} {addr.zip}
+                  {addr.phone ? <><br/>☎ {addr.phone}</> : <><br/><span style={{ color:"#c0392b" }}>Phone missing — required for labels</span></>}
                 </div>
                 {!addr.isDefault && (
                   <button onClick={()=>setDefault(addr.id)} style={{ marginTop:10,background:"transparent",border:"1.5px solid #00b894",borderRadius:10,padding:"6px 14px",fontSize:11,fontWeight:700,color:"#00b894",cursor:"pointer" }}>
@@ -2107,6 +2131,8 @@ function AddressModal({ addresses, onSave, onClose }) {
                 <input value={form.state} onChange={e=>setF("state",e.target.value)} placeholder="State" maxLength={2} style={{...IS,textTransform:"uppercase"}} />
                 <input value={form.zip} onChange={e=>setF("zip",e.target.value)} placeholder="ZIP *" maxLength={5} style={IS} />
               </div>
+              <input value={form.phone} onChange={e=>setF("phone",e.target.value)} placeholder="Phone * (USPS labels)" inputMode="tel" autoComplete="tel" style={IS} />
+              <div style={{ fontSize:11, color:"#888", marginTop:-4 }}>Required for shipping labels — never shown to other collectors in chat.</div>
             </div>
 
             <div style={{ display:"flex",gap:8 }}>
@@ -5446,6 +5472,16 @@ function AppShell({ onSignOut, authUser }) {
 
   const generateLabelAfterFee = async (shipment, { shipFrom, shipTo, buyer } = {}) => {
     if (!supabase) throw new Error("Supabase required");
+    const phoneDigits = String(shipFrom?.phone || "").replace(/\D/g, "");
+    const sellerPhone =
+      phoneDigits.length === 11 && phoneDigits.startsWith("1")
+        ? phoneDigits.slice(1)
+        : phoneDigits.length >= 10
+          ? phoneDigits.slice(-10)
+          : "";
+    if (!sellerPhone) {
+      throw new Error("Add a phone number to your shipping address (Account → Shipping Addresses), then tap Generate Label.");
+    }
     let sellerEmail = "";
     try {
       const { data: sess } = await supabase.auth.getSession();
@@ -5455,8 +5491,16 @@ function AppShell({ onSignOut, authUser }) {
     }
     const result = await createShippingLabel({
       shipmentId: shipment.id,
-      fromAddress: { ...shipFrom, email: shipFrom?.email || sellerEmail || undefined },
-      toAddress: { ...shipTo, email: shipTo?.email || buyer?.email || undefined },
+      fromAddress: {
+        ...shipFrom,
+        email: shipFrom?.email || sellerEmail || undefined,
+        phone: sellerPhone,
+      },
+      toAddress: {
+        ...shipTo,
+        email: shipTo?.email || buyer?.email || undefined,
+        phone: shipTo?.phone || undefined,
+      },
     });
     await handleLabelCreated(shipment, result.trackingNumber, {
       labelUrl: result.labelUrl,

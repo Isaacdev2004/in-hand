@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>In Hand — Collector marketplace for vintage figures</title>
+  <meta name="description" content="In Hand is the marketplace for buying, selling, and trading vintage action figures with protected checkout, escrow, and USPS shipping." />
+  <link rel="canonical" href="https://in-hand.app/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #5a6a7a;
+      --paper: #eef3f7;
+      --card: #ffffff;
+      --accent: #1f6fb2;
+      --accent-deep: #163a5c;
+      --line: #d5dee8;
+      --ok: #1f8a6a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Outfit, system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #d7e8f7 0%, transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, #cfe0ef 0%, transparent 50%),
+        linear-gradient(180deg, #f7fafc 0%, var(--paper) 40%, #e8eef4 100%);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); }
+    .wrap { width: min(1080px, calc(100% - 2rem)); margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 0 0.5rem; gap: 1rem;
+    }
+    .brand {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em;
+      color: var(--ink); text-decoration: none;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 0.85rem 1.1rem; font-size: 0.92rem; font-weight: 600; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+      display: grid; gap: 1.25rem;
+      max-width: 720px;
+    }
+    .hero h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.08; letter-spacing: -0.03em; margin: 0;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 1.08rem; max-width: 38rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.85rem 1.25rem; border-radius: 999px; font-weight: 700;
+      text-decoration: none; border: 0; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent-deep); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+    section { padding: 2.25rem 0; }
+    h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.65rem; margin: 0 0 0.75rem; letter-spacing: -0.02em;
+    }
+    .lead { color: var(--muted); margin: 0 0 1.25rem; max-width: 40rem; }
+    .grid {
+      display: grid; gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.2rem 1.25rem;
+      box-shadow: 0 10px 30px rgba(21, 32, 43, 0.04);
+    }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .price { font-weight: 700; color: var(--accent-deep); margin-top: 0.55rem; font-size: 0.92rem; }
+    .panel {
+      background: linear-gradient(145deg, #163a5c, #2a5278);
+      color: #edf4fa; border-radius: 22px; padding: 1.5rem 1.4rem;
+    }
+    .panel h2 { color: #fff; }
+    .panel p, .panel li { color: #d5e4f1; }
+    .panel a { color: #9fd0ff; }
+    ul.clean { margin: 0; padding-left: 1.1rem; }
+    ul.clean li { margin: 0.35rem 0; }
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 2rem; padding: 1.75rem 0 2.5rem;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    footer .cols {
+      display: grid; gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-bottom: 1.25rem;
+    }
+    footer strong { color: var(--ink); display: block; margin-bottom: 0.35rem; }
+    .tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ok); background: #e5f7f1; border-radius: 999px;
+      padding: 0.3rem 0.65rem; margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/site/">In Hand</a>
+      <nav>
+        <a href="#what">What we sell</a>
+        <a href="#how">How it works</a>
+        <a href="#policies">Policies</a>
+        <a href="#contact">Contact</a>
+        <a href="https://in-hand-b5gm.vercel.app/">Open app</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="tag">Live marketplace · USD</div>
+      <h1>Buy, sell, and trade vintage figures — with protected checkout.</h1>
+      <p>
+        In Hand is a collector marketplace for G.I. Joe, Transformers, Star Wars, Masters of the Universe,
+        TMNT, and other vintage action figures. List from your vault, message collectors, pay in USD with Stripe,
+        and ship with USPS labels created in-app.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://in-hand-b5gm.vercel.app/">Browse the marketplace</a>
+        <a class="btn btn-ghost" href="#contact">Customer support</a>
+      </div>
+    </div>
+
+    <section id="what">
+      <h2>Products &amp; services</h2>
+      <p class="lead">All prices are shown and charged in United States Dollars (USD).</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Buy a listing</h3>
+          <p>Purchase a figure listed by another collector. Payment is processed by Stripe and held until the order is fulfilled.</p>
+          <div class="price">Price set by seller · USD</div>
+        </article>
+        <article class="card">
+          <h3>Sell from your vault</h3>
+          <p>List figures you own with photos, condition, and price. When a buyer pays, you generate a USPS label and ship.</p>
+          <div class="price">Seller payout after delivery · USD</div>
+        </article>
+        <article class="card">
+          <h3>Figure-for-figure trades</h3>
+          <p>Trade figures with optional cash sweeteners. Each party pays a $2.00 USD trade fee plus their USPS shipping label.</p>
+          <div class="price">$2.00 USD trade fee + label</div>
+        </article>
+        <article class="card">
+          <h3>Protected shipping</h3>
+          <p>In Hand purchases USPS labels through Shippo so tracking stays on the order. Escrow and dispute tools cover delivery issues.</p>
+          <div class="price">USPS Ground Advantage · USD</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How payments work</h2>
+      <div class="panel">
+        <p>Card payments are processed by <strong>Stripe</strong>. In Hand never stores full card numbers on our servers. Card data is transmitted over HTTPS to Stripe’s secure payment pages and APIs.</p>
+        <ul class="clean">
+          <li>Currency: <strong>USD</strong> only</li>
+          <li>Purchases and trade fees appear as charges from <strong>in-hand</strong> on your statement</li>
+          <li>Seller payouts are sent to the seller’s Stripe Connect account after successful delivery</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="policies">
+      <h2>Fulfillment, refunds &amp; privacy</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Shipping</h3>
+          <p>Sellers ship within the United States via USPS after generating a label in the Ship tab. Tracking is shared with the buyer in-app. Delivery windows follow USPS Ground Advantage service standards (typically several business days).</p>
+        </article>
+        <article class="card">
+          <h3>Refunds &amp; returns</h3>
+          <p>If an item is not as described, damaged in transit, or never delivered, open a dispute in the app within 7 days of delivery (or expected delivery). Escrow can be frozen while we review. Approved cases are refunded to the original payment method when possible.</p>
+        </article>
+        <article class="card">
+          <h3>Cancellations</h3>
+          <p>Buyers may request cancellation before the seller generates a shipping label. After a label is created, contact support — label and shipping costs may be non-refundable.</p>
+        </article>
+        <article class="card">
+          <h3>Legal policies</h3>
+          <p>
+            <a href="/privacy.html">Privacy Policy</a><br />
+            <a href="/site/terms.html">Terms of Service</a><br />
+            <a href="/site/refunds.html">Refund &amp; Shipping Policy</a>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Customer service</h2>
+      <p class="lead">Reach us directly — we respond to order, shipping, and payout questions.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Email</h3>
+          <p><a href="mailto:dannyweinstein666@gmail.com">dannyweinstein666@gmail.com</a></p>
+          <p style="margin-top:0.6rem">Also: <a href="mailto:support@inhand.app">support@inhand.app</a></p>
+        </article>
+        <article class="card">
+          <h3>Business</h3>
+          <p>
+            In Hand / DANNY WEINSTEIN<br />
+            United States<br />
+            Website: <a href="https://in-hand.app/">in-hand.app</a>
+          </p>
+        </article>
+        <article class="card">
+          <h3>App access</h3>
+          <p>Web app: <a href="https://in-hand-b5gm.vercel.app/">in-hand-b5gm.vercel.app</a><br />iOS: In-Hand on the App Store / TestFlight</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <div class="cols">
+        <div>
+          <strong>In Hand</strong>
+          Collector marketplace for vintage figures. Payments in USD via Stripe.
+        </div>
+        <div>
+          <strong>Policies</strong>
+          <a href="/privacy.html">Privacy</a> ·
+          <a href="/site/terms.html">Terms</a> ·
+          <a href="/site/refunds.html">Refunds</a>
+        </div>
+        <div>
+          <strong>Support</strong>
+          <a href="mailto:dannyweinstein666@gmail.com">dannyweinstein666@gmail.com</a>
+        </div>
+      </div>
+      <div>© 2026 In Hand. All rights reserved.</div>
+    </footer>
+  </div>
+</body>
+</html>

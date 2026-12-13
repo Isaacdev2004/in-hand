@@ -11,6 +11,15 @@ export type ShippoAddress = {
   phone?: string;
 };
 
+/** USPS/Shippo need a 10-digit US phone on address_from. */
+export function normalizeUsPhone(raw: unknown): string {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 10) return digits;
+  if (digits.length === 11 && digits.startsWith("1")) return digits.slice(1);
+  if (digits.length > 10) return digits.slice(-10);
+  return "";
+}
+
 export function parcelForFigureValue(value: number, rates?: ShippingRate[]) {
   const rate = getShippingRate(value, rates);
   if (rate.label.includes("Small")) {
@@ -51,7 +60,7 @@ export function storedAddressFromRecord(addr: Record<string, unknown> | null | u
   const zip = String(addr.zip || addr.postal_code || "").trim();
   if (!street || !city || !state || !zip) return null;
   const email = String(addr.email || "").trim();
-  const phone = String(addr.phone || "").trim();
+  const phone = normalizeUsPhone(addr.phone);
   return {
     name: String(addr.name || "Recipient").trim() || "Recipient",
     street1: street,
@@ -71,12 +80,14 @@ export function pickDefaultAddress(
     city?: string;
     state?: string;
     zip?: string;
+    phone?: string;
     isDefault?: boolean;
   }> | null | undefined,
 ): ShippoAddress | null {
   if (!addresses?.length) return null;
   const addr = addresses.find((a) => a.isDefault) ?? addresses[0];
   if (!addr?.street || !addr?.city || !addr?.state || !addr?.zip) return null;
+  const phone = normalizeUsPhone(addr.phone);
   return {
     name: addr.name || "Recipient",
     street1: addr.street,
@@ -84,7 +95,23 @@ export function pickDefaultAddress(
     state: addr.state,
     zip: addr.zip,
     country: "US",
+    ...(phone ? { phone } : {}),
   };
+}
+
+/** First usable phone on a user's saved shipping addresses. */
+export function phoneFromAddresses(
+  addresses: Array<{ phone?: string; isDefault?: boolean }> | null | undefined,
+): string {
+  if (!addresses?.length) return "";
+  const preferred = addresses.find((a) => a.isDefault) ?? addresses[0];
+  const fromPreferred = normalizeUsPhone(preferred?.phone);
+  if (fromPreferred) return fromPreferred;
+  for (const a of addresses) {
+    const p = normalizeUsPhone(a?.phone);
+    if (p) return p;
+  }
+  return "";
 }
 
 export async function shippoRequest<T>(

@@ -5,6 +5,8 @@
     }
   },
   "rewrites": [
+    { "source": "/site", "destination": "/site/index.html" },
+    { "source": "/site/", "destination": "/site/index.html" },
     { "source": "/auth/callback", "destination": "/index.html" },
     { "source": "/listing/:id", "destination": "/index.html" },
     { "source": "/privacy.html", "destination": "/privacy.html" }

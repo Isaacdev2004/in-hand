@@ -3,6 +3,14 @@ import { createShippingLabel } from "./lib/shippoLabel";
 import { getShippingRate } from "./lib/shippingRates";
 import { supabase } from "./lib/supabaseClient";
 
+function normalizeUsPhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 10) return digits;
+  if (digits.length === 11 && digits.startsWith("1")) return digits.slice(1);
+  if (digits.length > 10) return digits.slice(-10);
+  return "";
+}
+
 function normalizeAddr(raw, nameFallback = "") {
   if (!raw) return null;
   const street = String(raw.street || raw.street1 || "").trim();
@@ -10,6 +18,7 @@ function normalizeAddr(raw, nameFallback = "") {
   const state = String(raw.state || "").trim();
   const zip = String(raw.zip || raw.postal_code || "").trim();
   if (!street || !city || !state || !zip) return null;
+  const phone = normalizeUsPhone(raw.phone);
   return {
     name: String(raw.name || nameFallback || "").trim() || nameFallback || "Recipient",
     street,
@@ -17,6 +26,7 @@ function normalizeAddr(raw, nameFallback = "") {
     state,
     zip,
     country: raw.country || "US",
+    ...(phone ? { phone } : {}),
   };
 }
 
@@ -130,10 +140,12 @@ export default function ShipTab({
       fromAddress: {
         ...shipFrom,
         email: shipFrom.email || sellerEmail || undefined,
+        phone: normalizeUsPhone(shipFrom.phone) || undefined,
       },
       toAddress: {
         ...shipTo,
         email: shipTo.email || buyer?.email || undefined,
+        phone: normalizeUsPhone(shipTo.phone) || undefined,
       },
     });
     await onLabelCreated?.(s, result.trackingNumber, {
@@ -147,6 +159,11 @@ export default function ShipTab({
     const { shipTo, shipFrom, buyer, isTrade } = resolveParty(s);
     if (!shipFrom) {
       onNotify?.("❌ Add your return address first (Account → Shipping Addresses)");
+      onOpenAddresses?.();
+      return;
+    }
+    if (!normalizeUsPhone(shipFrom.phone)) {
+      onNotify?.("❌ Add a phone number to your shipping address — USPS requires it");
       onOpenAddresses?.();
       return;
     }
