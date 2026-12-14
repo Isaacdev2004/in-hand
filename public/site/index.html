@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>In Hand — Collector marketplace for vintage figures</title>
-  <meta name="description" content="In Hand is the marketplace for buying, selling, and trading vintage action figures with protected checkout, escrow, and USPS shipping." />
+  <title>In Hand — Buy, sell &amp; trade vintage figures</title>
+  <meta name="description" content="In Hand is a collector marketplace for buying, selling, and trading vintage action figures with Stripe checkout, escrow protection, and USPS shipping labels generated in-app. Fees: 5% on sales, $2 per trade. Currency: USD." />
+  <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://in-hand.app/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +37,7 @@
     .wrap { width: min(1080px, calc(100% - 2rem)); margin: 0 auto; }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 1.25rem 0 0.5rem; gap: 1rem;
+      padding: 1.25rem 0 0.5rem; gap: 1rem; flex-wrap: wrap;
     }
     .brand {
       font-family: Fraunces, Georgia, serif;
@@ -46,54 +47,41 @@
     nav { display: flex; flex-wrap: wrap; gap: 0.85rem 1.1rem; font-size: 0.92rem; font-weight: 600; }
     nav a { color: var(--muted); text-decoration: none; }
     nav a:hover { color: var(--ink); }
-    .hero {
-      padding: 3.5rem 0 2.5rem;
-      display: grid; gap: 1.25rem;
-      max-width: 720px;
-    }
+    .hero { padding: 3.25rem 0 2.25rem; display: grid; gap: 1.15rem; max-width: 760px; }
     .hero h1 {
       font-family: Fraunces, Georgia, serif;
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-size: clamp(2.15rem, 5vw, 3.3rem);
       line-height: 1.08; letter-spacing: -0.03em; margin: 0;
     }
-    .hero p { margin: 0; color: var(--muted); font-size: 1.08rem; max-width: 38rem; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+    .hero p { margin: 0; color: var(--muted); font-size: 1.08rem; max-width: 40rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 0.85rem 1.25rem; border-radius: 999px; font-weight: 700;
-      text-decoration: none; border: 0; cursor: pointer;
+      text-decoration: none; border: 0;
     }
     .btn-primary { background: var(--accent-deep); color: #fff; }
     .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
-    section { padding: 2.25rem 0; }
-    h2 {
-      font-family: Fraunces, Georgia, serif;
-      font-size: 1.65rem; margin: 0 0 0.75rem; letter-spacing: -0.02em;
-    }
-    .lead { color: var(--muted); margin: 0 0 1.25rem; max-width: 40rem; }
-    .grid {
-      display: grid; gap: 1rem;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    }
+    section { padding: 2.1rem 0; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: 1.65rem; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); margin: 0 0 1.25rem; max-width: 42rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
     .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 1.2rem 1.25rem;
-      box-shadow: 0 10px 30px rgba(21, 32, 43, 0.04);
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 1.2rem 1.25rem; box-shadow: 0 10px 30px rgba(21, 32, 43, 0.04);
     }
     .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card p, .card li { margin: 0; color: var(--muted); font-size: 0.95rem; }
     .price { font-weight: 700; color: var(--accent-deep); margin-top: 0.55rem; font-size: 0.92rem; }
     .panel {
       background: linear-gradient(145deg, #163a5c, #2a5278);
       color: #edf4fa; border-radius: 22px; padding: 1.5rem 1.4rem;
     }
-    .panel h2 { color: #fff; }
+    .panel h2, .panel h3 { color: #fff; }
     .panel p, .panel li { color: #d5e4f1; }
     .panel a { color: #9fd0ff; }
     ul.clean { margin: 0; padding-left: 1.1rem; }
-    ul.clean li { margin: 0.35rem 0; }
+    ul.clean li { margin: 0.4rem 0; }
     footer {
       border-top: 1px solid var(--line);
       margin-top: 2rem; padding: 1.75rem 0 2.5rem;
@@ -109,7 +97,20 @@
       display: inline-block; font-size: 0.75rem; font-weight: 700;
       letter-spacing: 0.06em; text-transform: uppercase;
       color: var(--ok); background: #e5f7f1; border-radius: 999px;
-      padding: 0.3rem 0.65rem; margin-bottom: 0.75rem;
+      padding: 0.3rem 0.65rem; margin-bottom: 0.55rem;
+    }
+    .steps { counter-reset: step; display: grid; gap: 0.85rem; }
+    .steps li {
+      list-style: none; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 1rem 1.1rem 1rem 3.1rem; position: relative;
+      color: var(--muted);
+    }
+    .steps li::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 0.9rem; top: 0.95rem;
+      width: 1.55rem; height: 1.55rem; border-radius: 50%;
+      background: var(--accent-deep); color: #fff; font-weight: 700;
+      font-size: 0.85rem; display: grid; place-items: center;
     }
   </style>
 </head>
@@ -118,88 +119,130 @@
     <header>
       <a class="brand" href="/site/">In Hand</a>
       <nav>
-        <a href="#what">What we sell</a>
+        <a href="#about">About</a>
         <a href="#how">How it works</a>
+        <a href="#fees">Fees</a>
+        <a href="#shipping">Shipping</a>
         <a href="#policies">Policies</a>
         <a href="#contact">Contact</a>
-        <a href="https://in-hand-b5gm.vercel.app/">Open app</a>
+        <a href="https://apps.apple.com/us/app/in-hand/id6782687757">App Store</a>
       </nav>
     </header>
 
     <div class="hero">
       <div class="tag">Live marketplace · USD</div>
-      <h1>Buy, sell, and trade vintage figures — with protected checkout.</h1>
+      <h1>In Hand — the collector marketplace for vintage figures.</h1>
       <p>
-        In Hand is a collector marketplace for G.I. Joe, Transformers, Star Wars, Masters of the Universe,
-        TMNT, and other vintage action figures. List from your vault, message collectors, pay in USD with Stripe,
-        and ship with USPS labels created in-app.
+        In Hand lets collectors <strong>buy, sell, and trade</strong> vintage action figures
+        (G.I. Joe, Transformers, Star Wars, MOTU, TMNT, and more) with protected Stripe checkout,
+        escrow-style payment holds, in-app messaging, and USPS Ground Advantage labels generated in the app.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://in-hand-b5gm.vercel.app/">Browse the marketplace</a>
-        <a class="btn btn-ghost" href="#contact">Customer support</a>
+        <a class="btn btn-primary" href="https://apps.apple.com/us/app/in-hand/id6782687757">Download on the App Store</a>
+        <a class="btn btn-ghost" href="https://in-hand-b5gm.vercel.app/">Open web app</a>
+        <a class="btn btn-ghost" href="#contact">Contact support</a>
       </div>
     </div>
 
-    <section id="what">
-      <h2>Products &amp; services</h2>
-      <p class="lead">All prices are shown and charged in United States Dollars (USD).</p>
+    <section id="about">
+      <h2>What In Hand is</h2>
+      <p class="lead">
+        In Hand is a marketplace for physical vintage collectible figures. Sellers list items from their vault with photos and condition details.
+        Buyers pay in <strong>USD</strong> through Stripe. Funds are held until the order is fulfilled. Collectors can also trade figure-for-figure,
+        with optional cash sweeteners, inside the same protected flow.
+      </p>
       <div class="grid">
         <article class="card">
-          <h3>Buy a listing</h3>
-          <p>Purchase a figure listed by another collector. Payment is processed by Stripe and held until the order is fulfilled.</p>
-          <div class="price">Price set by seller · USD</div>
+          <h3>Buy</h3>
+          <p>Purchase listed figures with card checkout. Payment is processed by Stripe. Tracking is shared after the seller ships.</p>
+          <div class="price">Item price + shipping · USD</div>
         </article>
         <article class="card">
-          <h3>Sell from your vault</h3>
-          <p>List figures you own with photos, condition, and price. When a buyer pays, you generate a USPS label and ship.</p>
-          <div class="price">Seller payout after delivery · USD</div>
+          <h3>Sell</h3>
+          <p>List figures, accept offers, generate a USPS label in-app, and receive payout after successful delivery.</p>
+          <div class="price">5% platform fee on sales · USD</div>
         </article>
         <article class="card">
-          <h3>Figure-for-figure trades</h3>
-          <p>Trade figures with optional cash sweeteners. Each party pays a $2.00 USD trade fee plus their USPS shipping label.</p>
-          <div class="price">$2.00 USD trade fee + label</div>
+          <h3>Trade</h3>
+          <p>Swap figures with another collector. Optional cash top-ups are held in escrow. Each party pays a flat trade fee and ships their figure.</p>
+          <div class="price">$2.00 USD trade fee per party + label</div>
         </article>
         <article class="card">
-          <h3>Protected shipping</h3>
-          <p>In Hand purchases USPS labels through Shippo so tracking stays on the order. Escrow and dispute tools cover delivery issues.</p>
-          <div class="price">USPS Ground Advantage · USD</div>
+          <h3>Escrow protection</h3>
+          <p>Payments are held until delivery expectations are met. Buyers can open a dispute within 7 days for not-as-described, damage, or non-delivery.</p>
+          <div class="price">Dispute window: 7 days</div>
         </article>
       </div>
     </section>
 
     <section id="how">
-      <h2>How payments work</h2>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Browse or list.</strong> Collectors browse live listings or list figures from their vault with photos, condition, and price (USD).</li>
+        <li><strong>Buy, sell, or trade.</strong> Checkout uses Stripe. Trades can include optional cash sweeteners held with the order.</li>
+        <li><strong>Escrow hold.</strong> Funds stay protected while the seller prepares shipment. Trade fees and labels are paid before USPS labels are created.</li>
+        <li><strong>Ship with USPS.</strong> Sellers generate a USPS Ground Advantage label in the Ship tab. Tracking is attached to the order automatically.</li>
+        <li><strong>Deliver &amp; release.</strong> After delivery (or when the dispute window closes without an open dispute), payout can be released to the seller.</li>
+      </ol>
+    </section>
+
+    <section id="fees">
+      <h2>Fees (USD)</h2>
       <div class="panel">
-        <p>Card payments are processed by <strong>Stripe</strong>. In Hand never stores full card numbers on our servers. Card data is transmitted over HTTPS to Stripe’s secure payment pages and APIs.</p>
         <ul class="clean">
-          <li>Currency: <strong>USD</strong> only</li>
-          <li>Purchases and trade fees appear as charges from <strong>in-hand</strong> on your statement</li>
-          <li>Seller payouts are sent to the seller’s Stripe Connect account after successful delivery</li>
+          <li><strong>Sales:</strong> In Hand charges a <strong>5%</strong> platform fee on the sale price.</li>
+          <li><strong>Trades:</strong> Each party pays a flat <strong>$2.00 USD</strong> trade fee.</li>
+          <li><strong>Cash sweeteners on trades:</strong> a 5% fee may apply on the cash difference, plus the $2 trade fee.</li>
+          <li><strong>Shipping labels:</strong> USPS Ground Advantage label cost is paid in-app when the label is generated (shown before payment).</li>
+          <li>All consumer prices and fees are displayed in <strong>United States Dollars (USD)</strong>.</li>
         </ul>
       </div>
     </section>
 
-    <section id="policies">
-      <h2>Fulfillment, refunds &amp; privacy</h2>
+    <section id="shipping">
+      <h2>Shipping</h2>
+      <p class="lead">
+        Domestic U.S. shipping uses <strong>USPS Ground Advantage</strong>. Shipping labels are purchased through Shippo and
+        <strong>generated inside the In Hand app</strong> — sellers do not need a separate shipping account.
+        Tracking numbers are saved on the order and shared with the buyer.
+      </p>
       <div class="grid">
         <article class="card">
-          <h3>Shipping</h3>
-          <p>Sellers ship within the United States via USPS after generating a label in the Ship tab. Tracking is shared with the buyer in-app. Delivery windows follow USPS Ground Advantage service standards (typically several business days).</p>
+          <h3>Carrier</h3>
+          <p>USPS Ground Advantage for standard figure shipments within the United States.</p>
         </article>
         <article class="card">
-          <h3>Refunds &amp; returns</h3>
-          <p>If an item is not as described, damaged in transit, or never delivered, open a dispute in the app within 7 days of delivery (or expected delivery). Escrow can be frozen while we review. Approved cases are refunded to the original payment method when possible.</p>
+          <h3>Labels</h3>
+          <p>Created in the Ship tab after required fees are paid. PDF label + tracking stay on the order.</p>
+        </article>
+        <article class="card">
+          <h3>Delivery timing</h3>
+          <p>Follows USPS Ground Advantage service standards (typically several business days after drop-off).</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="policies">
+      <h2>Refunds, disputes &amp; legal</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>7-day dispute window</h3>
+          <p>If an item is not as described, arrives damaged, or is not delivered, open a dispute in the app within <strong>7 days</strong> of delivery (or expected delivery). Escrow can be frozen while we review photos, tracking, and messages. Approved refunds go to the original payment method when Stripe allows.</p>
         </article>
         <article class="card">
           <h3>Cancellations</h3>
-          <p>Buyers may request cancellation before the seller generates a shipping label. After a label is created, contact support — label and shipping costs may be non-refundable.</p>
+          <p>Request cancellation before a shipping label is generated. After a label is purchased, postage may be non-refundable.</p>
         </article>
         <article class="card">
-          <h3>Legal policies</h3>
+          <h3>Card security</h3>
+          <p>Card payments are processed by Stripe over HTTPS. In Hand does not store full card numbers on our servers.</p>
+        </article>
+        <article class="card">
+          <h3>Policy pages</h3>
           <p>
-            <a href="/privacy.html">Privacy Policy</a><br />
             <a href="/site/terms.html">Terms of Service</a><br />
-            <a href="/site/refunds.html">Refund &amp; Shipping Policy</a>
+            <a href="/privacy.html">Privacy Policy</a> (also used for Apple)<br />
+            <a href="/site/refunds.html">Refund &amp; Shipping / Dispute Policy</a>
           </p>
         </article>
       </div>
@@ -207,24 +250,26 @@
 
     <section id="contact">
       <h2>Customer service</h2>
-      <p class="lead">Reach us directly — we respond to order, shipping, and payout questions.</p>
+      <p class="lead">Email us directly for orders, shipping, payouts, and account help.</p>
       <div class="grid">
         <article class="card">
-          <h3>Email</h3>
-          <p><a href="mailto:dannyweinstein666@gmail.com">dannyweinstein666@gmail.com</a></p>
-          <p style="margin-top:0.6rem">Also: <a href="mailto:support@inhand.app">support@inhand.app</a></p>
+          <h3>Support email</h3>
+          <p><a href="mailto:danny@in-hand.app">danny@in-hand.app</a></p>
         </article>
         <article class="card">
           <h3>Business</h3>
           <p>
             In Hand / DANNY WEINSTEIN<br />
             United States<br />
-            Website: <a href="https://in-hand.app/">in-hand.app</a>
+            <a href="https://in-hand.app/">https://in-hand.app/</a>
           </p>
         </article>
         <article class="card">
-          <h3>App access</h3>
-          <p>Web app: <a href="https://in-hand-b5gm.vercel.app/">in-hand-b5gm.vercel.app</a><br />iOS: In-Hand on the App Store / TestFlight</p>
+          <h3>Get the app</h3>
+          <p>
+            <a href="https://apps.apple.com/us/app/in-hand/id6782687757">App Store — In-Hand</a><br />
+            Web: <a href="https://in-hand-b5gm.vercel.app/">in-hand-b5gm.vercel.app</a>
+          </p>
         </article>
       </div>
     </section>
@@ -233,17 +278,17 @@
       <div class="cols">
         <div>
           <strong>In Hand</strong>
-          Collector marketplace for vintage figures. Payments in USD via Stripe.
+          Collector marketplace for vintage figures. Buy, sell, trade, escrow, USPS labels. Payments in USD via Stripe.
         </div>
         <div>
           <strong>Policies</strong>
           <a href="/privacy.html">Privacy</a> ·
           <a href="/site/terms.html">Terms</a> ·
-          <a href="/site/refunds.html">Refunds</a>
+          <a href="/site/refunds.html">Refunds &amp; disputes</a>
         </div>
         <div>
           <strong>Support</strong>
-          <a href="mailto:dannyweinstein666@gmail.com">dannyweinstein666@gmail.com</a>
+          <a href="mailto:danny@in-hand.app">danny@in-hand.app</a>
         </div>
       </div>
       <div>© 2026 In Hand. All rights reserved.</div>

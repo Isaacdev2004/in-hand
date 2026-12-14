@@ -5,6 +5,16 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "in-hand.app" }],
+      "destination": "/site/index.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.in-hand.app" }],
+      "destination": "/site/index.html"
+    },
     { "source": "/site", "destination": "/site/index.html" },
     { "source": "/site/", "destination": "/site/index.html" },
     { "source": "/auth/callback", "destination": "/index.html" },
