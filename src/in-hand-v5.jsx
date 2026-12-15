@@ -6470,6 +6470,16 @@ function AppShell({ onSignOut, authUser }) {
           onOpenMessages={(otherId, card) => openThread(otherId, card)}
           onNotify={notify}
           onOpenAddresses={() => setShowAddressModal(true)}
+          onAttachPhone={async (phone) => {
+            const list = [...(myUser?.addresses || [])];
+            if (!list.length) {
+              throw new Error("Save a shipping address first (Account → Shipping Addresses)");
+            }
+            const idx = list.findIndex((a) => a.isDefault);
+            const i = idx >= 0 ? idx : 0;
+            list[i] = { ...list[i], phone };
+            await handleSaveAddresses(list);
+          }}
           onRequestTradeFeePayment={(shipment, addrs) => {
             const labelCost = Number(addrs?.labelCost ?? shipment.shippingCost ?? 0);
             const total = TRADE_FEE + labelCost;

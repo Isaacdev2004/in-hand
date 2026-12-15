@@ -99,10 +99,14 @@ export default function ShipTab({
   onOpenMessages,
   onNotify,
   onOpenAddresses,
+  onAttachPhone,
   onRequestTradeFeePayment,
 }) {
   const [busyId, setBusyId] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
+  const [phonePrompt, setPhonePrompt] = useState(null); // { s, shipFrom, shipTo, buyer }
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneSaving, setPhoneSaving] = useState(false);
 
   const outbound = (shipments || [])
     .filter((s) => s.fromUser === activeUserId)
@@ -155,18 +159,8 @@ export default function ShipTab({
     onNotify?.("✅ Label ready — use Forward Label to email the PDF");
   };
 
-  const handleGenerate = async (s) => {
-    const { shipTo, shipFrom, buyer, isTrade } = resolveParty(s);
-    if (!shipFrom) {
-      onNotify?.("❌ Add your return address first (Account → Shipping Addresses)");
-      onOpenAddresses?.();
-      return;
-    }
-    if (!normalizeUsPhone(shipFrom.phone)) {
-      onNotify?.("❌ Add a phone number to your shipping address — USPS requires it");
-      onOpenAddresses?.();
-      return;
-    }
+  const continueGenerate = async (s, shipFrom, shipTo, buyer) => {
+    const { isTrade } = resolveParty(s);
     if (!shipTo) {
       onNotify?.("❌ Recipient address missing — ask them to save one, or open Messages");
       return;
@@ -193,6 +187,41 @@ export default function ShipTab({
       onNotify?.(`❌ ${err?.message || "Could not generate label"}`);
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleGenerate = async (s) => {
+    const { shipTo, shipFrom, buyer } = resolveParty(s);
+    if (!shipFrom) {
+      onNotify?.("❌ Add your return address first (Account → Shipping Addresses)");
+      onOpenAddresses?.();
+      return;
+    }
+    if (!normalizeUsPhone(shipFrom.phone)) {
+      setPhoneInput("");
+      setPhonePrompt({ s, shipFrom, shipTo, buyer });
+      return;
+    }
+    await continueGenerate(s, shipFrom, shipTo, buyer);
+  };
+
+  const submitPhoneAndGenerate = async () => {
+    if (!phonePrompt) return;
+    const phone = normalizeUsPhone(phoneInput);
+    if (!phone) {
+      onNotify?.("❌ Enter a valid 10-digit US phone number");
+      return;
+    }
+    setPhoneSaving(true);
+    try {
+      if (onAttachPhone) await onAttachPhone(phone);
+      const { s, shipFrom, shipTo, buyer } = phonePrompt;
+      setPhonePrompt(null);
+      await continueGenerate(s, { ...shipFrom, phone }, shipTo, buyer);
+    } catch (err) {
+      onNotify?.(`❌ ${err?.message || "Could not save phone"}`);
+    } finally {
+      setPhoneSaving(false);
     }
   };
 
@@ -562,6 +591,97 @@ export default function ShipTab({
             );
           })}
         </>
+      )}
+
+      {phonePrompt && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.55)",
+            zIndex: 800,
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: "28px 28px 0 0",
+              padding: "24px 20px 40px",
+              width: "100%",
+              maxWidth: 430,
+            }}
+          >
+            <div style={{ fontWeight: 800, fontSize: 18, color: "#2C3E50", marginBottom: 6 }}>
+              Phone needed for USPS label
+            </div>
+            <div style={{ fontSize: 13, color: "#666", lineHeight: 1.45, marginBottom: 16 }}>
+              Your street address is saved, but USPS requires a phone number on the return address. It is not shown to other collectors in chat.
+            </div>
+            <input
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              placeholder="Phone number (10 digits)"
+              inputMode="tel"
+              autoComplete="tel"
+              autoFocus
+              style={{
+                width: "100%",
+                borderRadius: 12,
+                border: "1.5px solid #E4EBF2",
+                padding: "12px 14px",
+                fontSize: 16,
+                fontWeight: 700,
+                color: "#2C3E50",
+                outline: "none",
+                marginBottom: 14,
+                fontFamily: "inherit",
+                boxSizing: "border-box",
+              }}
+            />
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setPhonePrompt(null)}
+                disabled={phoneSaving}
+                style={{
+                  flex: 1,
+                  background: "#EEF2F7",
+                  border: "none",
+                  borderRadius: 12,
+                  padding: "12px",
+                  fontWeight: 700,
+                  fontSize: 13,
+                  color: "#555",
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={submitPhoneAndGenerate}
+                disabled={phoneSaving}
+                style={{
+                  flex: 2,
+                  background: "#2C3E50",
+                  border: "none",
+                  borderRadius: 12,
+                  padding: "12px",
+                  fontWeight: 700,
+                  fontSize: 13,
+                  color: "#fff",
+                  cursor: "pointer",
+                  opacity: phoneSaving ? 0.7 : 1,
+                }}
+              >
+                {phoneSaving ? "Saving…" : "Save & Generate Label"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
