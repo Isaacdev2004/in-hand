@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createShippingLabel } from "./lib/shippoLabel";
 import { getShippingRate } from "./lib/shippingRates";
+import { openInAppBrowser } from "./lib/openInAppBrowser";
 import { supabase } from "./lib/supabaseClient";
 
 function normalizeUsPhone(raw) {
@@ -156,7 +157,21 @@ export default function ShipTab({
       labelUrl: result.labelUrl,
       carrier: result.carrier || "USPS",
     });
-    onNotify?.("✅ Label ready — use Forward Label to email the PDF");
+    onNotify?.("✅ Label ready — tap View Label to open the PDF");
+  };
+
+  const handleViewLabel = async (s) => {
+    const labelUrl = s.shippingLabel;
+    if (!labelUrl) {
+      onNotify?.("Generate the label first to view the PDF");
+      return;
+    }
+    try {
+      await openInAppBrowser(labelUrl);
+    } catch (err) {
+      console.error("In Hand: view label failed", err);
+      onNotify?.(`❌ ${err?.message || "Could not open label"}`);
+    }
   };
 
   const continueGenerate = async (s, shipFrom, shipTo, buyer) => {
@@ -411,6 +426,46 @@ export default function ShipTab({
             </div>
           ) : null}
 
+          {s.shippingLabel ? (
+            <div
+              style={{
+                background: "#EAF1FA",
+                border: "1px solid #3A7BD533",
+                borderRadius: 14,
+                padding: "12px 14px",
+                marginBottom: 12,
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+              }}
+            >
+              <span style={{ fontSize: 22 }}>🏷️</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 800, fontSize: 13, color: "#2C3E50" }}>USPS label ready</div>
+                <div style={{ fontSize: 11, color: "#5a6a7a", marginTop: 2 }}>
+                  Open the PDF in-app to print or screenshot for drop-off
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleViewLabel(s)}
+                style={{
+                  flexShrink: 0,
+                  background: "#2C3E50",
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "10px 12px",
+                  color: "#fff",
+                  fontWeight: 800,
+                  fontSize: 12,
+                  cursor: "pointer",
+                }}
+              >
+                View
+              </button>
+            </div>
+          ) : null}
+
           {!shipFrom && (
             <div style={{ fontSize: 11, color: "#ff6b6b", fontWeight: 600, marginBottom: 10 }}>
               Your return address is missing — add it under Account → Shipping Addresses.
@@ -437,6 +492,25 @@ export default function ShipTab({
                 }}
               >
                 {busy ? "Working…" : generateLabel}
+              </button>
+            )}
+            {s.shippingLabel && (
+              <button
+                type="button"
+                onClick={() => handleViewLabel(s)}
+                style={{
+                  width: "100%",
+                  background: "linear-gradient(135deg,#2C3E50,#1a252f)",
+                  border: "none",
+                  borderRadius: 14,
+                  padding: "14px 16px",
+                  color: "#fff",
+                  fontWeight: 800,
+                  fontSize: 14,
+                  cursor: "pointer",
+                }}
+              >
+                🏷️  View Shipping Label
               </button>
             )}
             <button
